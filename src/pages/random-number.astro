@@ -1,0 +1,99 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { randomNumbers } from '../lib/random';
+import { copyToClipboard } from '../utils/copy';
+import { showToast } from '../utils/toast';
+
+const pageTitle = 'Random Number Generator | DTing Tools';
+const pageDesc = 'Generate random numbers with customizable ranges.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/random-number">
+  <div class="page-head head-row">
+    <div><h1>Random Number Generator</h1><p>Generate secure random numbers in a range.</p></div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="output">
+        <span class="val ph" id="numberOutput">—</span>
+        <div class="out-actions">
+          <button class="btn btn-primary btn-sm" id="generateBtn">Generate</button>
+          <button class="btn btn-sm btn-icon" id="copyBtn" title="Copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">Options</div>
+        <div class="field" style="margin-bottom:12px;"><span class="label">Minimum</span><input type="number" id="min" class="input" value="1" /></div>
+        <div class="field" style="margin-bottom:12px;"><span class="label">Maximum</span><input type="number" id="max" class="input" value="100" /></div>
+        <div class="field" style="margin-bottom:12px;"><span class="label">Quantity</span><input type="number" id="count" class="input" value="10" min="1" max="1000" /></div>
+        <label class="toggle-row"><span>Unique Numbers</span><span class="switch"><input type="checkbox" id="unique"><span class="track"></span><span class="thumb"></span></span></label>
+        <label class="toggle-row"><span>Sort Results</span><span class="switch"><input type="checkbox" id="sort"><span class="track"></span><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Generated Numbers</div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-sm" id="copyAllBtn">Copy All</button>
+          <button class="btn btn-sm" id="downloadBtn">Export TXT</button>
+        </div>
+        <div id="numberList" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;">
+          <div class="empty"><p>Generate numbers to see them here.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { randomNumbers } from '/src/lib/random.ts';
+    import { copyToClipboard } from '/src/utils/copy.ts';
+    import { showToast } from '/src/utils/toast.ts';
+
+    const $ = (id) => document.getElementById(id);
+    const out = $('numberOutput');
+
+    function generate() {
+      const nums = randomNumbers({
+        min: +$('min').value, max: +$('max').value,
+        count: +$('count').value, unique: $('unique').checked, sort: $('sort').checked,
+      });
+      const list = $('numberList');
+      list.innerHTML = '';
+      if (!nums.length) { list.innerHTML = '<div class="empty"><p>Range too small for unique count.</p></div>'; out.textContent = '—'; out.classList.add('ph'); return; }
+      nums.forEach(n => {
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.innerHTML = `<span class="txt">${n}</span><button class="btn btn-sm btn-icon copy-n" data-n="${n}" title="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>`;
+        list.appendChild(item);
+      });
+      out.textContent = String(nums[0]); out.classList.remove('ph');
+      list.querySelectorAll('.copy-n').forEach(b => b.addEventListener('click', async () => {
+        const ok = await copyToClipboard(b.dataset.n);
+        showToast(ok ? 'Copied' : 'Failed', 'Number copied', ok ? 'success' : 'error');
+      }));
+    }
+
+    $('generateBtn').addEventListener('click', generate);
+    $('copyBtn').addEventListener('click', async () => {
+      const ok = await copyToClipboard(out.textContent);
+      showToast(ok ? 'Copied' : 'Failed', 'Number copied', ok ? 'success' : 'error');
+    });
+    $('copyAllBtn').addEventListener('click', async () => {
+      const items = [...document.querySelectorAll('#numberList .txt')].map(s => s.textContent).join('\n');
+      if (!items) return;
+      const ok = await copyToClipboard(items);
+      showToast(ok ? 'Copied' : 'Failed', document.querySelectorAll('#numberList .txt').length + ' numbers copied', ok ? 'success' : 'error');
+    });
+    $('downloadBtn').addEventListener('click', () => {
+      const items = [...document.querySelectorAll('#numberList .txt')].map(s => s.textContent).join('\n');
+      if (!items) return;
+      const blob = new Blob([items], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'numbers.txt'; a.click();
+      URL.revokeObjectURL(url); showToast('Downloaded', 'numbers.txt saved', 'success');
+    });
+    generate();
+  </script>
+</MainLayout>

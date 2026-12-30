@@ -1,0 +1,31 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+
+const pageTitle = 'Developer Tools | DTing Tools';
+const pageDesc = 'UUID generator, hash generator, and random string generator for developers.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/developer">
+  <div class="page-head">
+    <h1>Developer Tools</h1>
+    <p>Generate UUIDs, hashes, and random strings for development and testing.</p>
+  </div>
+
+  <div class="cards">
+    <a href="/uuid-generator" class="tool-card">
+      <span class="ic">🆔</span><h3>UUID Generator</h3>
+      <p>Cryptographically secure UUID v4 identifiers in bulk for keys, sessions, and references.</p>
+      <span class="arrow">→</span>
+    </a>
+    <a href="/hash-generator" class="tool-card">
+      <span class="ic">#️⃣</span><h3>Hash Generator</h3>
+      <p>SHA-256, SHA-384, and SHA-512 hashes locally. Text and file hashing with drag & drop.</p>
+      <span class="arrow">→</span>
+    </a>
+    <a href="/random-string" class="tool-card">
+      <span class="ic">🔤</span><h3>Random String Generator</h3>
+      <p>Secure random strings with customizable length and character sets.</p>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</MainLayout>

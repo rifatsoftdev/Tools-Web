@@ -1,0 +1,89 @@
+---
+import toolsLogo from '../assets/tools.png';
+
+const developerPortfolio = 'https://rifatsoftdev.netlify.app/';
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand-block">
+      <a href="/" class="footer-brand" aria-label="DTing Tools home">
+        <img src={toolsLogo.src} alt="" />
+        <span>DTing <strong>Tools</strong></span>
+      </a>
+      <p>Simple tools for everyday work, made with privacy in mind.</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="/">All tools</a>
+      <a href="/security">Security</a>
+      <a href="/developer">Developer</a>
+      <a href="/utility">Utility</a>
+    </nav>
+
+    <div class="footer-credit">
+      <span class="footer-eyebrow">Developer</span>
+      <a class="footer-developer-link" href={developerPortfolio} target="_blank" rel="noopener noreferrer">
+        <span class="footer-avatar" aria-hidden="true">MR</span>
+        <span class="footer-developer-copy">
+          <strong>Md Rifat Rahman</strong>
+          <small>Visit portfolio</small>
+        </span>
+        <svg class="footer-external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3 10 14" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© {currentYear} DTing Tools</span>
+    <span class="footer-privacy"><span class="footer-status-dot" aria-hidden="true"></span>Privacy-first · Runs in your browser</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative; margin-top: auto; padding: 34px 20px 18px;
+    border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg-2) 58%, transparent);
+    color: var(--text-3); font-size: 12.5px;
+  }
+  .footer::before {
+    content: ""; position: absolute; top: -1px; left: max(20px, calc((100% - 1100px) / 2));
+    right: max(20px, calc((100% - 1100px) / 2)); height: 1px; background: var(--grad); opacity: 0.65;
+  }
+  .footer-inner {
+    max-width: 1100px; margin: 0 auto; display: grid;
+    grid-template-columns: minmax(220px, 1.2fr) auto minmax(230px, 0.9fr);
+    align-items: center; gap: 32px;
+  }
+  .footer-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-size: 16px; font-weight: 800; letter-spacing: -0.03em; }
+  .footer-brand img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+  .footer-brand strong { background: var(--grad); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .footer-brand-block p { max-width: 280px; margin: 10px 0 0; color: var(--text-3); line-height: 1.55; }
+  .footer-nav { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; }
+  .footer-nav a { padding: 7px 9px; border-radius: 9px; color: var(--text-2); transition: color var(--t-fast), background var(--t-fast); }
+  .footer-nav a:hover { color: var(--text); background: var(--surface-2); }
+  .footer-credit { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--grad-soft); }
+  .footer-eyebrow { display: block; margin: 0 0 8px 2px; color: var(--text-3); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .footer-developer-link { display: flex; align-items: center; gap: 10px; padding: 2px; color: var(--text); }
+  .footer-avatar { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--brand) 34%, transparent); border-radius: 11px; background: var(--brand-soft); color: var(--brand); font-size: 11px; font-weight: 800; }
+  .footer-developer-copy { display: grid; gap: 1px; min-width: 0; flex: 1; }
+  .footer-developer-copy strong { overflow: hidden; color: var(--text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .footer-developer-copy small { color: var(--text-3); font-size: 11px; }
+  .footer-external-icon { flex: 0 0 auto; color: var(--text-3); transition: color var(--t-fast), transform var(--t-fast); }
+  .footer-developer-link:hover .footer-external-icon { color: var(--brand); transform: translate(2px, -2px); }
+  .footer-bottom { max-width: 1100px; margin: 25px auto 0; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); font-size: 11px; }
+  .footer-privacy { display: inline-flex; align-items: center; gap: 7px; }
+  .footer-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px color-mix(in srgb, var(--success) 50%, transparent); }
+
+  @media (max-width: 899px) {
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 20px; }
+    .footer-nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  }
+  @media (max-width: 540px) {
+    .footer { padding: 28px 16px 16px; }
+    .footer-inner { grid-template-columns: 1fr; gap: 18px; }
+    .footer-nav { grid-column: auto; grid-row: auto; gap: 3px; }
+    .footer-bottom { align-items: flex-start; flex-direction: column; gap: 8px; }
+  }
+</style>

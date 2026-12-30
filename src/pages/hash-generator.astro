@@ -1,0 +1,103 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { hashText, fileHash } from '../lib/hash';
+import { copyToClipboard } from '../utils/copy';
+import { showToast } from '../utils/toast';
+
+const pageTitle = 'Hash Generator | DTing Tools';
+const pageDesc = 'Generate cryptographic hashes locally in your browser.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/hash-generator">
+  <div class="page-head head-row">
+    <div><h1>Hash Generator</h1><p>Generate SHA-256 / SHA-384 / SHA-512 hashes locally.</p></div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="tabs" style="margin-bottom:14px;">
+        <button class="tab active" data-algo="SHA-256">SHA-256</button>
+        <button class="tab" data-algo="SHA-384">SHA-384</button>
+        <button class="tab" data-algo="SHA-512">SHA-512</button>
+      </div>
+      <div class="field">
+        <span class="label">Input Text</span>
+        <textarea id="textInput" class="textarea" placeholder="Enter text to hash…"></textarea>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-primary btn-sm" id="hashBtn">Hash Text</button>
+        <button class="btn btn-sm" id="copyBtn">Copy</button>
+        <button class="btn btn-sm" id="downloadBtn">Download</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Result</div>
+      <div id="hashResult" class="output"><span class="val ph">—</span></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">File Hash</div>
+      <div class="drop" id="dropZone">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+        <div>Drop a file here or click to browse</div>
+      </div>
+      <input type="file" id="fileInput" style="display:none;" />
+      <div id="fileInfo" style="margin-top:10px;font-size:13px;color:var(--text-2);"></div>
+      <div id="fileHashResult" style="margin-top:8px;font-family:var(--mono);font-size:13px;word-break:break-all;color:var(--text-2);"></div>
+    </div>
+  </div>
+
+  <script>
+    import { hashText, fileHash } from '/src/lib/hash.ts';
+    import { copyToClipboard } from '/src/utils/copy.ts';
+    import { showToast } from '/src/utils/toast.ts';
+
+    const $ = (id) => document.getElementById(id);
+    let algo = 'SHA-256';
+
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active'); algo = t.dataset.algo;
+    }));
+
+    $('hashBtn').addEventListener('click', async () => {
+      const text = $('textInput').value;
+      if (!text) { showToast('Error', 'Enter text to hash', 'error'); return; }
+      try {
+        const h = await hashText(text, algo);
+        $('hashResult').innerHTML = `<span class="val">${h}</span>`;
+      } catch { $('hashResult').innerHTML = '<span class="val ph">Error computing hash</span>'; }
+    });
+
+    $('copyBtn').addEventListener('click', async () => {
+      const val = $('hashResult').querySelector('.val')?.textContent;
+      if (!val || val === '—') return;
+      const ok = await copyToClipboard(val);
+      showToast(ok ? 'Copied' : 'Failed', 'Hash copied', ok ? 'success' : 'error');
+    });
+    $('downloadBtn').addEventListener('click', () => {
+      const val = $('hashResult').querySelector('.val')?.textContent;
+      if (!val || val === '—') return;
+      const blob = new Blob([val], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `hash-${algo.toLowerCase()}.txt`; a.click();
+      URL.revokeObjectURL(url); showToast('Downloaded', `hash-${algo.toLowerCase()}.txt saved`, 'success');
+    });
+
+    const dz = $('dropZone'), fi = $('fileInput');
+    dz.addEventListener('click', () => fi.click());
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('drag'); if (e.dataTransfer.files[0]) handle(e.dataTransfer.files[0]); });
+    fi.addEventListener('change', () => { if (fi.files[0]) handle(fi.files[0]); });
+
+    async function handle(file) {
+      $('fileInfo').textContent = `File: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+      $('fileHashResult').textContent = 'Computing…';
+      try {
+        const h = await fileHash(file, algo);
+        $('fileHashResult').textContent = h;
+      } catch { $('fileHashResult').textContent = 'Error computing hash'; }
+    }
+  </script>
+</MainLayout>

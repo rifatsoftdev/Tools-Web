@@ -1,0 +1,31 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+
+const pageTitle = 'Utility Tools | DTing Tools';
+const pageDesc = 'PIN generator, random number generator, and color generator utilities.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/utility">
+  <div class="page-head">
+    <h1>Utility Tools</h1>
+    <p>Generate PINs, random numbers, and colors for various use cases.</p>
+  </div>
+
+  <div class="cards">
+    <a href="/pin-generator" class="tool-card">
+      <span class="ic">🔢</span><h3>PIN Generator</h3>
+      <p>Secure PINs with customizable length and unique-digit option.</p>
+      <span class="arrow">→</span>
+    </a>
+    <a href="/random-number" class="tool-card">
+      <span class="ic">🎲</span><h3>Random Number Generator</h3>
+      <p>Random numbers within a range. Unique, sorted, and batch generation.</p>
+      <span class="arrow">→</span>
+    </a>
+    <a href="/color-generator" class="tool-card">
+      <span class="ic">🎨</span><h3>Color Generator</h3>
+      <p>Random colors with HEX, RGB, HSL, HSV. Palettes, gradients, CSS export.</p>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</MainLayout>

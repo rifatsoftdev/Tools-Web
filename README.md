@@ -1,46 +1,35 @@
-# Astro Starter Kit: Basics
+# DTing Tools
 
-```sh
-npm create astro@latest -- --template basics
-```
+A modern collection of privacy-focused security and utility tools.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- **Password Generator** - Generate secure passwords with advanced options
+- **Password Strength Checker** - Check password strength, entropy, and crack time
+- **Passphrase Generator** - Generate Diceware-style secure passphrases
+- **PIN Generator** - Generate secure PINs
+- **UUID Generator** - Generate cryptographically secure UUID v4
+- **Hash Generator** - Generate SHA-256, SHA-384, SHA-512 hashes locally
+- **Random String Generator** - Generate secure random strings
+- **Random Number Generator** - Generate random numbers with ranges
+- **Color Generator** - Generate random colors and palettes
 
-## 🚀 Project Structure
+## Privacy First
 
-Inside of your Astro project, you'll see the following folders and files:
+Everything runs in your browser. No data is uploaded. No server. No tracking. No analytics. No cookies.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
-
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
+## Commands
 
 | Command                   | Action                                           |
 | :------------------------ | :----------------------------------------------- |
 | `npm install`             | Installs dependencies                            |
 | `npm run dev`             | Starts local dev server at `localhost:4321`      |
 | `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
+| `npm run preview`         | Preview your build locally                       |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
 
-## 👀 Want to learn more?
+## Tech Stack
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- Astro 7
+- TypeScript
+- Vanilla JavaScript
+- Web Crypto API
+- Tailwind CSS (via CSS variables)

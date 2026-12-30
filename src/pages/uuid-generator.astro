@@ -1,0 +1,92 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { generateUUIDs } from '../lib/uuid';
+import { copyToClipboard } from '../utils/copy';
+import { showToast } from '../utils/toast';
+
+const pageTitle = 'UUID Generator | DTing Tools';
+const pageDesc = 'Generate cryptographically secure UUID v4.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/uuid-generator">
+  <div class="page-head head-row">
+    <div><h1>UUID Generator</h1><p>Generate secure UUID v4 identifiers.</p></div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="output">
+        <span class="val ph" id="uuidOutput">Click Generate</span>
+        <div class="out-actions">
+          <button class="btn btn-primary btn-sm" id="generateBtn">Generate</button>
+          <button class="btn btn-sm btn-icon" id="copyBtn" title="Copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">Options</div>
+        <div class="field"><span class="label">Count</span>
+          <select id="uuidCount" class="select"><option value="1">1</option><option value="10">10</option><option value="50">50</option><option value="100">100</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Generated UUIDs</div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-sm" id="copyAllBtn">Copy All</button>
+          <button class="btn btn-sm" id="downloadBtn">Download TXT</button>
+        </div>
+        <div id="uuidList" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;">
+          <div class="empty"><p>Generate UUIDs to see them here.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { generateUUIDs } from '/src/lib/uuid.ts';
+    import { copyToClipboard } from '/src/utils/copy.ts';
+    import { showToast } from '/src/utils/toast.ts';
+
+    const $ = (id) => document.getElementById(id);
+    const out = $('uuidOutput');
+
+    function generate() {
+      const uuids = generateUUIDs(+$('uuidCount').value);
+      const list = $('uuidList');
+      list.innerHTML = '';
+      uuids.forEach(u => {
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.innerHTML = `<span class="txt">${u}</span><button class="btn btn-sm btn-icon copy-u" data-u="${u}" title="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>`;
+        list.appendChild(item);
+      });
+      out.textContent = uuids[0]; out.classList.remove('ph');
+      list.querySelectorAll('.copy-u').forEach(b => b.addEventListener('click', async () => {
+        const ok = await copyToClipboard(b.dataset.u);
+        showToast(ok ? 'Copied' : 'Failed', 'UUID copied', ok ? 'success' : 'error');
+      }));
+    }
+
+    $('generateBtn').addEventListener('click', generate);
+    $('copyBtn').addEventListener('click', async () => {
+      const ok = await copyToClipboard(out.textContent);
+      showToast(ok ? 'Copied' : 'Failed', 'UUID copied', ok ? 'success' : 'error');
+    });
+    $('copyAllBtn').addEventListener('click', async () => {
+      const items = [...document.querySelectorAll('#uuidList .txt')].map(s => s.textContent).join('\n');
+      if (!items) return;
+      const ok = await copyToClipboard(items);
+      showToast(ok ? 'Copied' : 'Failed', document.querySelectorAll('#uuidList .txt').length + ' UUIDs copied', ok ? 'success' : 'error');
+    });
+    $('downloadBtn').addEventListener('click', () => {
+      const items = [...document.querySelectorAll('#uuidList .txt')].map(s => s.textContent).join('\n');
+      if (!items) return;
+      const blob = new Blob([items], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'uuids.txt'; a.click();
+      URL.revokeObjectURL(url); showToast('Downloaded', 'uuids.txt saved', 'success');
+    });
+    generate();
+  </script>
+</MainLayout>

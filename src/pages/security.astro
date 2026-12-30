@@ -1,0 +1,31 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+
+const pageTitle = 'Security Tools | DTing Tools';
+const pageDesc = 'Password generator, strength checker, and passphrase generator.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/security">
+  <div class="page-head">
+    <h1>Security Tools</h1>
+    <p>Generate and analyze secure passwords, passphrases, and more.</p>
+  </div>
+
+  <div class="cards">
+    <a href="/password-generator" class="tool-card">
+      <span class="ic">🔐</span><h3>Password Generator</h3>
+      <p>Generate cryptographically secure passwords with length, character sets, exclusions, and batch generation.</p>
+      <span class="arrow">→</span>
+    </a>
+    <a href="/password-strength" class="tool-card">
+      <span class="ic">💪</span><h3>Password Strength Checker</h3>
+      <p>Analyze strength in real-time: entropy, crack time, patterns, and suggestions.</p>
+      <span class="arrow">→</span>
+    </a>
+    <a href="/passphrase-generator" class="tool-card">
+      <span class="ic">📝</span><h3>Passphrase Generator</h3>
+      <p>Diceware-style passphrases with word count, separators, capitalization, and symbols.</p>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</MainLayout>

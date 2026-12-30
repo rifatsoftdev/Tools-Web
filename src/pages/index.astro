@@ -1,11 +1,58 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import MainLayout from '../layouts/MainLayout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const pageTitle = 'Privacy-First Password Generator, UUID, Hash, and Utility Tools | DTing Tools';
+const pageDesc = 'Use DTing Tools to generate secure passwords, UUIDs, hashes, random strings, PINs, and other privacy-first browser utilities without uploading data.';
+const githubLink = "https://github.com/rifatsoftdev/Tools-Web.git";
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/">
+  <section class="hero">
+    <h1>Privacy-First Password, Security, and Utility Tools</h1>
+    <p>Create strong passwords, UUIDs, hashes, random strings, PINs, and color values directly in your browser. Every tool runs client-side, keeps your data private, and never uploads your input.</p>
+    <div class="cta">
+      <a href="/security" class="btn btn-primary">Explore Security</a>
+      <a href={githubLink} target="_blank" rel="noopener" class="btn">GitHub</a>
+    </div>
+    <div class="pill-row">
+      <span class="pill">🔒 No Server</span>
+      <span class="pill">🍪 No Cookies</span>
+      <span class="pill">👁 No Tracking</span>
+      <span class="pill">⚡ Web Crypto</span>
+    </div>
+  </section>
+
+  <div class="cards fade-up">
+    <a href="/security" class="tool-card">
+      <span class="ic">🔐</span>
+      <h3>Security Tools</h3>
+      <p>Password generator, strength checker, and passphrase generator.</p>
+      <span class="arrow">→</span>
+    </a>
+    <a href="/developer" class="tool-card">
+      <span class="ic">🛠</span>
+      <h3>Developer Tools</h3>
+      <p>UUID generator, hash generator, and random string generator.</p>
+      <span class="arrow">→</span>
+    </a>
+    <a href="/utility" class="tool-card">
+      <span class="ic">🔧</span>
+      <h3>Utility Tools</h3>
+      <p>PIN generator, random number generator, and color generator.</p>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <div class="privacy-band">
+    <div class="ic">🛡️</div>
+    <h2>100% Private & Secure</h2>
+    <p>Everything happens inside your browser. No data is uploaded to any server. No cookies, no tracking, no analytics. Your data never leaves your device.</p>
+    <div class="badges">
+      <span class="pill">🔒 Client-Side Only</span>
+      <span class="pill">🌐 No Server</span>
+      <span class="pill">🍪 No Cookies</span>
+      <span class="pill">📊 No Analytics</span>
+      <span class="pill">🔄 No Tracking</span>
+    </div>
+  </div>
+</MainLayout>

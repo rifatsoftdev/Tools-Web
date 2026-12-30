@@ -1,0 +1,112 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { randomString } from '../lib/strings';
+import { randomIntRange } from '../lib/password';
+import { copyToClipboard } from '../utils/copy';
+import { showToast } from '../utils/toast';
+
+const pageTitle = 'PIN Generator | DTing Tools';
+const pageDesc = 'Generate secure PINs with customizable options.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/pin-generator">
+  <div class="page-head head-row">
+    <div><h1>PIN Generator</h1><p>Generate secure PINs with unique-digit support.</p></div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="output">
+        <span class="val ph" id="pinOutput">—</span>
+        <div class="out-actions">
+          <button class="btn btn-primary btn-sm" id="generateBtn">Generate</button>
+          <button class="btn btn-sm btn-icon" id="copyBtn" title="Copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">Options</div>
+        <div class="field" style="margin-bottom:14px;">
+          <span class="label">Length</span>
+          <select id="pinLength" class="select"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="10">10</option></select>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <span class="label">Quantity</span>
+          <select id="pinQuantity" class="select"><option value="1">1</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
+        </div>
+        <label class="toggle-row"><span>Unique Digits (no repeats)</span><span class="switch"><input type="checkbox" id="uniqueDigits"><span class="track"></span><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Generated PINs</div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-sm" id="copyAllBtn">Copy All</button>
+          <button class="btn btn-sm" id="downloadBtn">Export TXT</button>
+        </div>
+        <div id="pinList" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;">
+          <div class="empty"><p>Generate PINs to see them here.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { randomString } from '/src/lib/strings.ts';
+    import { randomIntRange } from '/src/lib/password.ts';
+    import { copyToClipboard } from '/src/utils/copy.ts';
+    import { showToast } from '/src/utils/toast.ts';
+
+    const $ = (id) => document.getElementById(id);
+    const out = $('pinOutput');
+    const charset = '0123456789';
+
+    function generate() {
+      const len = +$('pinLength').value;
+      const count = +$('pinQuantity').value;
+      const unique = $('uniqueDigits').checked;
+      const list = $('pinList');
+      list.innerHTML = '';
+      const pins = [];
+      for (let i = 0; i < count; i++) {
+        let pin;
+        if (unique && len <= 10) {
+          const used = new Set(); const res = [];
+          while (res.length < len) { const d = charset[randomIntRange(0, 9)]; if (!used.has(d)) { res.push(d); used.add(d); } }
+          pin = res.join('');
+        } else pin = randomString(len, charset);
+        pins.push(pin);
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.innerHTML = `<span class="txt" style="letter-spacing:3px;font-size:16px;">${pin}</span><button class="btn btn-sm btn-icon copy-pin" data-pin="${pin}" title="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>`;
+        list.appendChild(item);
+      }
+      out.textContent = pins[0]; out.classList.remove('ph');
+      list.querySelectorAll('.copy-pin').forEach(b => b.addEventListener('click', async () => {
+        const ok = await copyToClipboard(b.dataset.pin);
+        showToast(ok ? 'Copied' : 'Failed', 'PIN copied', ok ? 'success' : 'error');
+      }));
+    }
+
+    $('generateBtn').addEventListener('click', generate);
+    $('copyBtn').addEventListener('click', async () => {
+      const ok = await copyToClipboard(out.textContent);
+      showToast(ok ? 'Copied' : 'Failed', 'PIN copied', ok ? 'success' : 'error');
+    });
+    $('copyAllBtn').addEventListener('click', async () => {
+      const items = [...document.querySelectorAll('#pinList .txt')].map(s => s.textContent).join('\n');
+      if (!items) return;
+      const ok = await copyToClipboard(items);
+      showToast(ok ? 'Copied' : 'Failed', document.querySelectorAll('#pinList .txt').length + ' PINs copied', ok ? 'success' : 'error');
+    });
+    $('downloadBtn').addEventListener('click', () => {
+      const items = [...document.querySelectorAll('#pinList .txt')].map(s => s.textContent).join('\n');
+      if (!items) return;
+      const blob = new Blob([items], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'pins.txt'; a.click();
+      URL.revokeObjectURL(url); showToast('Downloaded', 'pins.txt saved', 'success');
+    });
+    generate();
+  </script>
+</MainLayout>

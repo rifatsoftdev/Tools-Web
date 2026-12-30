@@ -1,0 +1,189 @@
+---
+import toolsLogo from '../assets/tools.png';
+
+interface ToolItem {
+  name: string;
+  href: string;
+  icon: string;
+}
+
+interface ToolGroup {
+  section: string;
+  icon: string;
+  items: ToolItem[];
+}
+
+interface Props {
+  currentPath: string;
+  githubLink: string;
+  groups: ToolGroup[];
+}
+
+const { currentPath, githubLink, groups } = Astro.props;
+
+const isSectionActive = (group: ToolGroup) =>
+  currentPath === group.items[0]?.href ||
+  group.items.some((item) => item.href === currentPath) ||
+  (group.section === 'Categories' && ['/security', '/developer', '/utility'].includes(currentPath));
+---
+
+<header class="topbar">
+  <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+  </button>
+
+  <a href="/" class="brand" aria-label="DTing Tools home">
+    <img class="brand-logo" src={toolsLogo.src} alt="" />
+    <span class="brand-text">DTing Tools</span>
+  </a>
+
+  <div class="icons">
+    <a href="/" class="pill-nav" title="All tools">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+      <span>Tools</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">
+      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+    </button>
+    <a href={githubLink} target="_blank" rel="noopener" class="icon-btn" aria-label="GitHub" title="View on GitHub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.03c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.46-2.38 1.24-3.22-.13-.3-.54-1.53.12-3.18 0 0 1 .34 3.3 1.23a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 4.36 18.3 4.36c.66 1.65.25 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.6-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.19.7.8.58A12 12 0 0 0 24 12c0-6.63-5.37-12-12-12Z" /></svg>
+    </a>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Navigation">
+  <div class="drawer-head">
+    <div class="brand"><img class="brand-logo" src={toolsLogo.src} alt="" /><span>DTing Tools</span></div>
+    <button class="icon-btn" id="drawerClose" aria-label="Close menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 6-12 12M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <nav aria-label="Tool navigation">
+    {groups.map((group) => (
+      <div class={`nav-group ${isSectionActive(group) ? 'active' : ''}`}>
+        <div class="nav-label">
+          <span class="nav-label-ic">{group.icon}</span>
+          <span>{group.section}</span>
+        </div>
+        {group.items.map((item) => (
+          <a href={item.href} class={`nav-link ${currentPath === item.href ? 'active' : ''}`}>
+            <span class="em">{item.icon}</span>
+            <span class="nav-name">{item.name}</span>
+          </a>
+        ))}
+      </div>
+    ))}
+  </nav>
+  <div class="privacy-note">
+    <h4>🔒 Privacy First</h4>
+    <p>Everything runs in your browser. No server, no uploads, no tracking.</p>
+  </div>
+</aside>
+
+<script>
+  import { applyTheme, readThemeMode, writeThemeMode } from '../lib/theme';
+
+  const themeIcons = {
+    system: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    dark: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  };
+  const modes = ['system', 'dark', 'light'] as const;
+
+  const initializeHeader = () => {
+    applyTheme(readThemeMode());
+
+    const themeButton = document.getElementById('themeBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    let mode = readThemeMode();
+    const setIcon = () => {
+      if (themeIcon) themeIcon.innerHTML = themeIcons[mode];
+    };
+
+    setIcon();
+    themeButton?.addEventListener('click', () => {
+      mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+      writeThemeMode(mode);
+      applyTheme(mode);
+      setIcon();
+    });
+
+    const drawer = document.getElementById('drawer');
+    const scrim = document.getElementById('scrim');
+    const open = () => {
+      drawer?.classList.add('open');
+      scrim?.classList.add('open');
+    };
+    const close = () => {
+      drawer?.classList.remove('open');
+      scrim?.classList.remove('open');
+    };
+
+    document.getElementById('menuToggle')?.addEventListener('click', open);
+    document.getElementById('drawerClose')?.addEventListener('click', close);
+    scrim?.addEventListener('click', close);
+    drawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeHeader, { once: true });
+  } else {
+    initializeHeader();
+  }
+</script>
+
+<style>
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    height: var(--topbar-h);
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 16px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -0.02em; flex-shrink: 0; }
+  .brand-text { font-size: 15px; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .brand-logo { width: 36px; height: 36px; border-radius: 11px; object-fit: cover; flex-shrink: 0; }
+  .menu-toggle {
+    display: inline-grid; place-items: center;
+    width: 40px; height: 40px; border-radius: var(--r-md);
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    cursor: pointer; flex-shrink: 0; transition: all var(--t-fast);
+  }
+  .menu-toggle:hover { background: var(--surface-3); border-color: var(--border-2); }
+  .icons { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; }
+  .pill-nav {
+    display: none; align-items: center; gap: 7px; height: 40px; padding: 0 14px;
+    border-radius: var(--r-full); background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text-2); font-weight: 600; font-size: 13px; cursor: pointer; transition: all var(--t-fast);
+  }
+  .pill-nav:hover { background: var(--surface-3); border-color: var(--border-2); color: var(--text); }
+  .icon-btn {
+    display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-md);
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+    cursor: pointer; flex-shrink: 0; transition: all var(--t-fast);
+  }
+  .icon-btn:hover { transform: translateY(-1px); border-color: var(--border-2); background: var(--surface-3); }
+  .icon-btn:active { transform: translateY(0); }
+  .scrim {
+    position: fixed; inset: 0; z-index: 90; background: rgba(3, 6, 15, 0.6);
+    backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity var(--t-base);
+  }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; z-index: 100; height: 100vh; width: min(82vw, 320px);
+    background: var(--bg-2); border-right: 1px solid var(--border-2);
+    padding: 16px; overflow-y: auto; transform: translateX(-100%);
+    transition: transform var(--t-base); box-shadow: var(--shadow-lg);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  @media (min-width: 900px) {
+    .menu-toggle { display: none; }
+    .pill-nav { display: inline-flex; }
+  }
+</style>

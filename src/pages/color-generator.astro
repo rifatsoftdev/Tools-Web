@@ -1,0 +1,100 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+
+const pageTitle = 'Color Generator | DTing Tools';
+const pageDesc = 'Generate random colors, palettes, and gradients.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/color-generator">
+  <div class="page-head head-row">
+    <div><h1>Color Generator</h1><p>Generate random colors, palettes, and gradients.</p></div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="tabs" style="margin-bottom:14px;">
+        <button class="tab active" data-mode="random">Random</button>
+        <button class="tab" data-mode="palette">Palette</button>
+        <button class="tab" data-mode="gradient">Gradient</button>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1;margin:0;"><span class="label">Count</span>
+          <select id="colorCount" class="select"><option value="1">1</option><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select>
+        </div>
+        <button class="btn btn-primary" id="generateBtn" style="align-self:flex-end;">Generate</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Colors</div>
+      <div id="colorContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Export CSS</div>
+      <pre id="cssExport" style="background:var(--bg-2);padding:14px;border-radius:var(--r-md);font-family:var(--mono);font-size:13px;overflow:auto;white-space:pre-wrap;color:var(--text-2);margin:0;">—</pre>
+      <div style="margin-top:12px;"><button class="btn btn-sm" id="copyCssBtn">Copy CSS</button></div>
+    </div>
+  </div>
+
+  <script>
+    import { generatePalette, generateRandomColors, colorContrast } from '/src/lib/color.ts';
+    import { copyToClipboard } from '/src/utils/copy.ts';
+    import { showToast } from '/src/utils/toast.ts';
+
+    const $ = (id) => document.getElementById(id);
+    let mode = 'random';
+
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active'); mode = t.dataset.mode; generate();
+    }));
+
+    function render(colors) {
+      const c = $('colorContainer');
+      c.innerHTML = '';
+      let css = ':root {';
+      colors.forEach((col, i) => {
+        const contrast = colorContrast(col.hex);
+        const item = document.createElement('div');
+        item.className = 'swatch';
+        item.style.background = 'var(--surface-2)';
+        item.style.border = '1px solid var(--border)';
+        item.innerHTML = `
+          <div class="chip" style="background:${col.hex}"></div>
+          <div class="hex" style="color:${contrast === 'dark' ? '#0b1020' : '#fff'}">${col.hex}</div>
+          <div class="row2">
+            <button class="mini-btn" data-c="${col.hex}">HEX</button>
+            <button class="mini-btn" data-c="${col.rgb}">RGB</button>
+            <button class="mini-btn" data-c="${col.hsl}">HSL</button>
+            <button class="mini-btn" data-c="${col.hsv}">HSV</button>
+          </div>`;
+        c.appendChild(item);
+        css += `\n  --color-${i + 1}: ${col.hex};`;
+      });
+      css += '\n}';
+      $('cssExport').textContent = css;
+      c.querySelectorAll('.mini-btn').forEach(b => b.addEventListener('click', async () => {
+        const ok = await copyToClipboard(b.dataset.c);
+        showToast(ok ? 'Copied' : 'Failed', 'Color copied', ok ? 'success' : 'error');
+      }));
+    }
+
+    function generate() {
+      const n = +$('colorCount').value;
+      const colors = mode === 'palette' ? generatePalette(n)
+        : mode === 'gradient' ? generatePalette(n)
+        : generateRandomColors(n);
+      render(colors);
+    }
+
+    $('generateBtn').addEventListener('click', generate);
+    $('copyCssBtn').addEventListener('click', async () => {
+      const t = $('cssExport').textContent;
+      if (t === '—') return;
+      const ok = await copyToClipboard(t);
+      showToast(ok ? 'Copied' : 'Failed', 'CSS copied', ok ? 'success' : 'error');
+    });
+    generate();
+  </script>
+</MainLayout>

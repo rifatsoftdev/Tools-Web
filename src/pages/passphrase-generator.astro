@@ -1,0 +1,93 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { generatePassphrase } from '../lib/password';
+import { copyToClipboard } from '../utils/copy';
+import { showToast } from '../utils/toast';
+
+const pageTitle = 'Passphrase Generator | DTing Tools';
+const pageDesc = 'Generate secure Diceware-style passphrases.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/passphrase-generator">
+  <div class="page-head head-row">
+    <div><h1>Passphrase Generator</h1><p>Generate secure, memorable Diceware-style passphrases.</p></div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="output">
+        <span class="val ph" id="passphraseOutput">Click Generate</span>
+        <div class="out-actions">
+          <button class="btn btn-primary btn-sm" id="generateBtn">Generate</button>
+          <button class="btn btn-sm btn-icon" id="copyBtn" title="Copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">Options</div>
+        <div class="field" style="margin-bottom:14px;">
+          <div class="toggle-row"><span class="label" style="margin:0">Words</span><strong id="wordCountVal">6</strong></div>
+          <input type="range" id="wordCount" min="3" max="12" value="6" class="slider" />
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <span class="label">Separator</span>
+          <select id="separator" class="select">
+            <option value="-">Hyphen (-)</option>
+            <option value=" ">Space</option>
+            <option value="_">Underscore (_)</option>
+          </select>
+        </div>
+        <label class="toggle-row"><span>Capitalize</span><span class="switch"><input type="checkbox" id="capitalize"><span class="track"></span><span class="thumb"></span></span></label>
+        <label class="toggle-row"><span>Include Number</span><span class="switch"><input type="checkbox" id="includeNumber"><span class="track"></span><span class="thumb"></span></span></label>
+        <label class="toggle-row"><span>Include Symbol</span><span class="switch"><input type="checkbox" id="includeSymbol"><span class="track"></span><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="card">
+        <div class="section-title">History</div>
+        <div id="passphraseHistory" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;">
+          <div class="empty"><p>Generate passphrases to see them here.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { generatePassphrase } from '/src/lib/password.ts';
+    import { copyToClipboard } from '/src/utils/copy.ts';
+    import { showToast } from '/src/utils/toast.ts';
+
+    const $ = (id) => document.getElementById(id);
+    const out = $('passphraseOutput');
+    $('wordCount').addEventListener('input', () => $('wordCountVal').textContent = $('wordCount').value);
+
+    function generate() {
+      const pp = generatePassphrase({
+        words: +$('wordCount').value,
+        separator: $('separator').value,
+        capitalize: $('capitalize').checked,
+        includeNumber: $('includeNumber').checked,
+        includeSymbol: $('includeSymbol').checked,
+      });
+      out.textContent = pp; out.classList.remove('ph');
+      const hist = $('passphraseHistory');
+      const row = document.createElement('div');
+      row.className = 'result-item';
+      row.innerHTML = `<span class="txt">${pp}</span><button class="btn btn-sm btn-icon copy-pp" title="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>`;
+      hist.prepend(row);
+      while (hist.children.length > 50) hist.removeChild(hist.lastChild);
+      row.querySelector('.copy-pp').addEventListener('click', async () => {
+        const ok = await copyToClipboard(pp);
+        showToast(ok ? 'Copied' : 'Failed', 'Passphrase copied', ok ? 'success' : 'error');
+      });
+    }
+
+    $('generateBtn').addEventListener('click', generate);
+    $('copyBtn').addEventListener('click', async () => {
+      const ok = await copyToClipboard(out.textContent);
+      showToast(ok ? 'Copied' : 'Failed', 'Passphrase copied', ok ? 'success' : 'error');
+    });
+    generate();
+  </script>
+</MainLayout>

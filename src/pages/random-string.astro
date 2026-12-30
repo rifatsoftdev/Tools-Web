@@ -1,0 +1,113 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { randomString } from '../lib/strings';
+import { copyToClipboard } from '../utils/copy';
+import { showToast } from '../utils/toast';
+
+const pageTitle = 'Random String Generator | DTing Tools';
+const pageDesc = 'Generate cryptographically secure random strings.';
+---
+
+<MainLayout title={pageTitle} description={pageDesc} currentPath="/random-string">
+  <div class="page-head head-row">
+    <div><h1>Random String Generator</h1><p>Generate secure random strings with custom sets.</p></div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="output">
+        <span class="val ph" id="stringOutput">Click Generate</span>
+        <div class="out-actions">
+          <button class="btn btn-primary btn-sm" id="generateBtn">Generate</button>
+          <button class="btn btn-sm btn-icon" id="copyBtn" title="Copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">Options</div>
+        <div class="field" style="margin-bottom:14px;"><span class="label">Length</span><input type="number" id="stringLength" class="input" value="16" min="1" max="1024" /></div>
+        <div class="field" style="margin-bottom:14px;"><span class="label">Quantity</span>
+          <select id="stringQuantity" class="select"><option value="1">1</option><option value="10">10</option><option value="50">50</option><option value="100">100</option></select>
+        </div>
+        <label class="toggle-row"><span>Uppercase</span><span class="switch"><input type="checkbox" id="upper" checked><span class="track"></span><span class="thumb"></span></span></label>
+        <label class="toggle-row"><span>Lowercase</span><span class="switch"><input type="checkbox" id="lower" checked><span class="track"></span><span class="thumb"></span></span></label>
+        <label class="toggle-row"><span>Numbers</span><span class="switch"><input type="checkbox" id="nums" checked><span class="track"></span><span class="thumb"></span></span></label>
+        <label class="toggle-row"><span>Symbols</span><span class="switch"><input type="checkbox" id="syms"><span class="track"></span><span class="thumb"></span></span></label>
+        <div class="field" style="margin-top:12px;"><span class="label">Custom Charset (overrides above)</span><input type="text" id="customCharset" class="input" placeholder="leave blank to use sets"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Generated Strings</div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-sm" id="copyAllBtn">Copy All</button>
+          <button class="btn btn-sm" id="downloadBtn">Export TXT</button>
+        </div>
+        <div id="stringList" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;">
+          <div class="empty"><p>Generate strings to see them here.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { randomString } from '/src/lib/strings.ts';
+    import { copyToClipboard } from '/src/utils/copy.ts';
+    import { showToast } from '/src/utils/toast.ts';
+
+    const $ = (id) => document.getElementById(id);
+    const out = $('stringOutput');
+
+    function charset() {
+      const c = $('customCharset').value;
+      if (c) return c;
+      let cs = '';
+      if ($('upper').checked) cs += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      if ($('lower').checked) cs += 'abcdefghijklmnopqrstuvwxyz';
+      if ($('nums').checked) cs += '0123456789';
+      if ($('syms').checked) cs += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+      return cs || 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    }
+
+    function generate() {
+      const len = +$('stringLength').value || 16;
+      const count = +$('stringQuantity').value;
+      const cs = charset();
+      const list = $('stringList');
+      list.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const s = randomString(len, cs);
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.innerHTML = `<span class="txt">${s}</span><button class="btn btn-sm btn-icon copy-s" data-s="${s}" title="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>`;
+        list.appendChild(item);
+      }
+      out.textContent = list.querySelector('.txt')?.textContent || ''; out.classList.remove('ph');
+      list.querySelectorAll('.copy-s').forEach(b => b.addEventListener('click', async () => {
+        const ok = await copyToClipboard(b.dataset.s);
+        showToast(ok ? 'Copied' : 'Failed', 'String copied', ok ? 'success' : 'error');
+      }));
+    }
+
+    $('generateBtn').addEventListener('click', generate);
+    $('copyBtn').addEventListener('click', async () => {
+      const ok = await copyToClipboard(out.textContent);
+      showToast(ok ? 'Copied' : 'Failed', 'String copied', ok ? 'success' : 'error');
+    });
+    $('copyAllBtn').addEventListener('click', async () => {
+      const items = [...document.querySelectorAll('#stringList .txt')].map(s => s.textContent).join('\n');
+      if (!items) return;
+      const ok = await copyToClipboard(items);
+      showToast(ok ? 'Copied' : 'Failed', document.querySelectorAll('#stringList .txt').length + ' strings copied', ok ? 'success' : 'error');
+    });
+    $('downloadBtn').addEventListener('click', () => {
+      const items = [...document.querySelectorAll('#stringList .txt')].map(s => s.textContent).join('\n');
+      if (!items) return;
+      const blob = new Blob([items], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'strings.txt'; a.click();
+      URL.revokeObjectURL(url); showToast('Downloaded', 'strings.txt saved', 'success');
+    });
+    generate();
+  </script>
+</MainLayout>
